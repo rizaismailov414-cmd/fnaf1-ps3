@@ -19,7 +19,7 @@ SFOXML    := $(PS3DEV)/bin/sfo.xml
 CFLAGS    = -O2 -std=gnu99 -Wall -Wextra -mcpu=cell $(MACHDEP) $(INCLUDE)
 LDFLAGS   = $(MACHDEP)
 PORTLIBS  ?= $(PS3DEV)/portlibs/ppu
-LIBS      := -lpng -lz -laudio -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm
+LIBS      := -lpng -lz -lvorbisfile -lvorbis -logg -laudio -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm
 
 ifneq ($(notdir $(CURDIR)),build)
 # ---------- запуск из корня репозитория ----------
