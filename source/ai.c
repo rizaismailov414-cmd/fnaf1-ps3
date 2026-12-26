@@ -16,29 +16,36 @@ static const int route_left[]  = { 0, 1, 3, 4, AT_DOOR };
 static const int route_right[] = { 0, 6, 7, 5, 8, 9, AT_DOOR };
 static const int route_boss[]  = { 10, 5, 7, 8, 9, AT_DOOR };
 
-static const int levels[NUM_NIGHTS][ENEMY_COUNT] = {
+static const int levels[NIGHT_HARD][ENEMY_COUNT] = {
     {  3,  3,  2,  0 },
     {  5,  5,  4,  2 },
     {  8,  8,  7,  4 },
     { 11, 11, 10,  7 },
     { 15, 15, 13, 11 },
+    { 18, 18, 17, 15 },
 };
 
 static Walker walkers[ENEMY_COUNT];
-static int night_index, runner_phase;
+static int night_index, runner_phase, custom_mode, custom_levels[ENEMY_COUNT];
 static float runner_neglect, runner_attention, runner_run;
 
-void ai_reset(int night)
+void ai_reset(int night, const int *custom)
 {
+    custom_mode = custom != NULL;
+    if (custom)
+        memcpy(custom_levels, custom, sizeof(custom_levels));
     memset(walkers, 0, sizeof(walkers));
-    night_index = night - 1;
+    night_index = (night > NIGHT_HARD ? NIGHT_HARD : night) - 1;
     runner_phase = 0;
     runner_neglect = runner_attention = runner_run = 0;
 }
 
 static int level_of(int enemy, int hour)
 {
-    int level = levels[night_index][enemy];
+    int level;
+    if (custom_mode)
+        return custom_levels[enemy];   /* ровно то, что выставил игрок */
+    level = levels[night_index][enemy];
     if (level == 0)
         return 0;
     level += (hour >= 4) ? 3 : (hour >= 2) ? 1 : 0;

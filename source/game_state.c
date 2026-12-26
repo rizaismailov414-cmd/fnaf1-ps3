@@ -1,6 +1,20 @@
 #include <string.h>
 #include "game_state.h"
 
+static uint32_t rng_state = 2463534242u;
+
+void rng_seed(uint32_t seed) { rng_state = seed ? seed : 2463534242u; }
+
+uint32_t rng_next(void)
+{
+    rng_state ^= rng_state << 13;
+    rng_state ^= rng_state >> 17;
+    rng_state ^= rng_state << 5;
+    return rng_state;
+}
+
+int rng_range(int lo, int hi) { return lo + (int)(rng_next() % (uint32_t)(hi - lo + 1)); }
+
 #define DRAIN_PER_UNIT 0.085f  /* % в секунду на одного потребителя */
 
 void state_reset(GameState *g, int night)

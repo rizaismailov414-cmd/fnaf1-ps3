@@ -4,12 +4,18 @@
 #include "ai.h"
 #include "audio.h"
 #include "office.h"
+#include "secrets.h"
 
 static Image *views[NUM_CAMS];
 static const char *rooms[NUM_CAMS] = {
     "MAIN HALL", "WEST GALLERY", "SEALED NICHE", "WEST CORRIDOR", "WEST DOOR",
     "BOILER ROOM", "EAST GALLERY", "ARCHIVE", "EAST CORRIDOR", "EAST DOOR", "LOADING DOCK"
 };
+/* подписи на экране; файлы по-прежнему cam_01..cam_11 */
+static const char *codes[NUM_CAMS] = {
+    "1A", "1B", "1C", "2A", "2B", "6", "4A", "3", "7", "4B", "5"
+};
+static int was_up;
 /* кнопки миниатюрной карты */
 static const int map_xy[NUM_CAMS][2] = {
     {1040,420}, {940,470}, {840,520}, {940,540}, {940,610}, {1140,520},
@@ -33,14 +39,27 @@ void cameras_unload(void)
         gfx_free(views[i]);
 }
 
+void cameras_reset(void)
+{
+    was_up = 0;
+}
+
 void cameras_update(GameState *g, const Input *in)
 {
     int step = (in->right || in->down) - (in->left || in->up);
-    if (!g->tablet || !step)
+    int raised = g->tablet && !was_up;
+
+    was_up = g->tablet;
+    if (!g->tablet)
         return;
-    g->cam = (g->cam + step + NUM_CAMS) % NUM_CAMS;
-    g->static_burst = 0.2f;
-    audio_play(SND_CAMERA);
+    if (step) {
+        g->cam = (g->cam + step + NUM_CAMS) % NUM_CAMS;
+        g->static_burst = 0.2f;
+        audio_play(SND_CAMERA);
+        secrets_cam_opened(g, 1);
+    } else if (raised) {
+        secrets_cam_opened(g, 0);
+    }
 }
 
 void cameras_draw(const GameState *g)
@@ -49,7 +68,9 @@ void cameras_draw(const GameState *g)
     int i, cam = g->cam;
 
     gfx_rect(0, 0, SCREEN_W, SCREEN_H, 0);
-    if (cam != CAM_AUDIO_ONLY) {
+    if (secrets_cam_draw(cam)) {
+        /* секретный кадр: обычных врагов в нём нет */
+    } else if (cam != CAM_AUDIO_ONLY) {
         if (views[cam]) {
             gfx_draw_fit(views[cam]);
         } else {
@@ -76,12 +97,11 @@ void cameras_draw(const GameState *g)
     }
     gfx_noise(g->static_burst > 0 ? 170 : cam == CAM_AUDIO_ONLY ? 70 : 35);
 
-    snprintf(s, sizeof(s), "CAM %02d  %s", cam + 1, rooms[cam]);
+    snprintf(s, sizeof(s), "CAM %s  %s", codes[cam], rooms[cam]);
     gfx_text(32, 32, 4, 0xFFFFFF, s);
     for (i = 0; i < NUM_CAMS; i++) {
-        snprintf(s, sizeof(s), "%02d", i + 1);
         gfx_rect(map_xy[i][0], map_xy[i][1], 52, 34, i == cam ? 0x2E9E40 : 0x303840);
         gfx_frame(map_xy[i][0], map_xy[i][1], 52, 34, 0xD0D0D0, 2);
-        gfx_text(map_xy[i][0] + 14, map_xy[i][1] + 10, 2, 0xFFFFFF, s);
+        gfx_text(map_xy[i][0] + 14, map_xy[i][1] + 10, 2, 0xFFFFFF, codes[i]);
     }
 }

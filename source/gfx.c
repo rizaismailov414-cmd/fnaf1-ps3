@@ -194,6 +194,21 @@ void gfx_draw_fit(const Image *img)
     }
 }
 
+void gfx_draw_fit_alpha(const Image *img, int alpha)
+{
+    int x, y;
+    if (!img) return;
+    for (y = 0; y < SCREEN_H; y++) {
+        const uint32_t *s = img->px + (y * img->h / SCREEN_H) * img->w;
+        uint32_t *d = gfx_fb + y * SCREEN_W;
+        for (x = 0; x < SCREEN_W; x++) {
+            uint32_t c = s[x * img->w / SCREEN_W];
+            unsigned a = (c >> 24) * (unsigned)alpha / 255;
+            if (a) d[x] = mix(d[x], c, a);
+        }
+    }
+}
+
 void gfx_sprite(const Image *img, int x, int y, int w, int h, uint32_t color, const char *label)
 {
     if (img) { gfx_draw(img, x, y); return; }

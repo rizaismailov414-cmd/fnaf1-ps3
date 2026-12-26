@@ -16,6 +16,7 @@ void gfx_blend(int x, int y, int w, int h, uint32_t color, int alpha);
 void gfx_frame(int x, int y, int w, int h, uint32_t color, int t);
 void gfx_draw(const Image *img, int x, int y);
 void gfx_draw_fit(const Image *img);     /* растянуть на весь экран */
+void gfx_draw_fit_alpha(const Image *img, int alpha);
 /* картинка или, если её нет, прямоугольник с контуром и подписью */
 void gfx_sprite(const Image *img, int x, int y, int w, int h, uint32_t color, const char *label);
 void gfx_text(int x, int y, int scale, uint32_t color, const char *s);

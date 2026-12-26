@@ -4,7 +4,8 @@
 
 enum { ENEMY_LEFT, ENEMY_RIGHT, ENEMY_RUNNER, ENEMY_BOSS, ENEMY_COUNT };
 
-void ai_reset(int night);
+/* custom != NULL только для 7-й ночи: уровни в порядке enum выше */
+void ai_reset(int night, const int *custom);
 void ai_update(GameState *g, float dt);
 int ai_enemy_in_cam(int enemy, int cam);
 int ai_at_left_door(int enemy);

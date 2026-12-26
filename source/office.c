@@ -3,6 +3,7 @@
 #include "gfx.h"
 #include "ai.h"
 #include "audio.h"
+#include "secrets.h"
 
 #define OFFICE_W 1600
 #define SCROLL_SPEED 520.0f
@@ -63,6 +64,8 @@ void office_update(GameState *g, const Input *in, float dt)
     }
     if (g->tablet)
         return;                 /* двери и свет - только с опущенным планшетом */
+    if ((in->l3 || in->select) && g->office_x <= 100)
+        secrets_honk();
     if (in->square) { g->left_door = !g->left_door; audio_play(SND_DOOR); }
     if (in->circle) { g->right_door = !g->right_door; audio_play(SND_DOOR); }
     if (in->triangle) g->light = !g->light;
@@ -85,11 +88,14 @@ static void draw_side(const GameState *g, int side, int x)
 void office_draw(const GameState *g)
 {
     int cam = (int)g->office_x;
-    if (office) {
+    const Image *secret = secrets_office_image();
+    const Image *bg = secret ? secret : office;
+    if (bg) {
         gfx_rect(0, 0, SCREEN_W, SCREEN_H, 0);
-        gfx_draw(office, -cam, 0);
+        gfx_draw(bg, -cam, 0);
     } else {
-        gfx_rect(0, 0, SCREEN_W, SCREEN_H, 0x2B2620);
+        /* без картинок секретный офис виден по фиолетовым стенам */
+        gfx_rect(0, 0, SCREEN_W, SCREEN_H, secrets_office_active() ? 0x3A1840 : 0x2B2620);
         gfx_frame(-cam + 4, 4, OFFICE_W - 8, SCREEN_H - 8, 0x8A7A60, 6);
         gfx_rect(LEFT_X - cam, DOOR_Y, DOOR_W, DOOR_H, 0x08080A);
         gfx_rect(RIGHT_X - cam, DOOR_Y, DOOR_W, DOOR_H, 0x08080A);
